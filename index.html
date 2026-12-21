@@ -1,0 +1,516 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>UX va UI dizayn tushunchalari</title>
+<meta name="claude:search" content="Oʻzbek tilidagi oʻquv sayti: UX va UI dizaynning farqi, UX jarayoni bosqichlari, Nielsenning 10 evristikasi. Sahifada UX va UI qatlamlarini almashtiradigan namunaviy kirish ekrani, rang kontrastini tekshirish vositasi va 5 savolli test bor. Wireframe va dizayn maketi uslubida, yengil va qorongʻi rejimda.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+  /* Layout: wireframe-canvas hero (text left, live phone right), then ruled sections; dotted 24px grid as a quiet nod to the 8px layout grid. */
+  :root {
+    --bg: #F2F5F7;
+    --surface: #FFFFFF;
+    --fg: #13202B;
+    --muted: #52616E;
+    --line: #CBD5DC;
+    --accent: #0B7A75;
+    --accent-ink: #FFFFFF;
+    --mark: #D63A6E;
+    --mark-ink: #FFFFFF;
+    --good: #1B7F4B;
+    --bad: #C0392B;
+    --display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+    --text: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0E1519; --surface: #162027; --fg: #E8EEF2; --muted: #9AAAB6; --line: #2C3A44;
+      --accent: #3CC4BA; --accent-ink: #06201E; --mark: #FF7AA2; --mark-ink: #2B0A16;
+      --good: #4CC38A; --bad: #FF8A7A; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0E1519; --surface: #162027; --fg: #E8EEF2; --muted: #9AAAB6; --line: #2C3A44;
+    --accent: #3CC4BA; --accent-ink: #06201E; --mark: #FF7AA2; --mark-ink: #2B0A16;
+    --good: #4CC38A; --bad: #FF8A7A; color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    background: var(--bg); color: var(--fg);
+    font: 400 16px/1.6 var(--text);
+    padding-block: 0 48px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  .wrap { max-width: 1080px; margin-inline: auto; }
+  h1, h2, h3 { font-family: var(--display); text-wrap: balance; margin: 0; letter-spacing: -0.015em; }
+  h2 { font-size: clamp(1.6rem, 3.6vw, 2.3rem); font-weight: 650; line-height: 1.15; }
+  h3 { font-size: 1.1rem; font-weight: 650; }
+  p { margin: 0; max-width: 65ch; }
+  a { color: var(--accent); }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+  .label { font: 500 12px/1.3 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+
+  /* top bar */
+  .bar { display: flex; flex-wrap: wrap; gap: 12px 28px; align-items: center; justify-content: space-between; padding-block: 20px; }
+  .brand { font: 700 1.05rem var(--display); letter-spacing: -0.01em; }
+  .brand span { color: var(--accent); }
+  .bar nav { display: flex; flex-wrap: wrap; gap: 6px 20px; }
+  .bar nav a { color: var(--muted); text-decoration: none; font-size: 14px; font-weight: 500; }
+  .bar nav a:hover { color: var(--fg); text-decoration: underline; text-underline-offset: 4px; }
+
+  /* hero */
+  .hero {
+    background-image: radial-gradient(var(--line) 1px, transparent 1px);
+    background-size: 24px 24px;
+    padding-block: 36px 72px;
+  }
+  .hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 56px; align-items: center; }
+  .hero h1 { font-size: clamp(2.2rem, 6vw, 4rem); font-weight: 700; line-height: 1.04; margin-block: 14px 18px; }
+  .lead { font-size: 1.15rem; color: var(--muted); }
+  .lead b { color: var(--fg); font-weight: 600; }
+  .toggle { display: inline-flex; margin-block: 28px 22px; border: 1.5px solid var(--fg); border-radius: 10px; padding: 3px; background: var(--surface); }
+  .toggle button {
+    font: 600 14px var(--text); border: 0; background: transparent; color: var(--fg);
+    padding: 9px 18px; border-radius: 7px; cursor: pointer; min-height: 40px;
+  }
+  .toggle button[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
+
+  .legend { max-width: 54ch; }
+  .legend ol { list-style: none; counter-reset: pin; margin: 12px 0 0; padding: 0; display: grid; gap: 10px; }
+  .legend ol li { counter-increment: pin; display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 10px; font-size: 14.5px; line-height: 1.5; }
+  .legend ol li::before {
+    content: counter(pin); width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center;
+    background: var(--mark); color: var(--mark-ink); font: 600 12px var(--mono); margin-top: 1px;
+  }
+  .legend dl { margin: 12px 0 0; display: grid; gap: 10px; }
+  .legend dl div { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 10px; font-size: 14.5px; line-height: 1.5; }
+  .legend dt { font: 500 12px/1.9 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); }
+  .legend dd { margin: 0; }
+
+  /* phone */
+  .phone { width: 300px; max-width: 100%; border: 8px solid var(--fg); border-radius: 40px; background: var(--fg); }
+  .screen {
+    background: var(--surface); border-radius: 31px; padding: 26px 20px 22px; min-height: 452px;
+    display: flex; flex-direction: column; gap: 16px;
+  }
+  .screen h3 { font-size: 22px; line-height: 1.2; margin-bottom: 2px; }
+  .screen .sub { font-size: 13px; color: var(--muted); margin-top: -10px; }
+  .f { position: relative; display: flex; flex-direction: column; gap: 6px; }
+  .f > span.t { font-size: 12px; font-weight: 500; color: var(--muted); }
+  .box {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    border: 1.5px dashed var(--muted); border-radius: 2px; padding: 11px 12px; min-height: 46px;
+    font-size: 15px; color: var(--muted); background: transparent;
+  }
+  .show { font-size: 12px; font-weight: 600; }
+  .link { align-self: flex-start; position: relative; font-size: 13px; color: var(--muted); border-bottom: 1.5px dashed var(--muted); }
+  .cta {
+    position: relative; margin-top: auto; display: grid; place-items: center; min-height: 48px; font-weight: 600;
+    border: 1.5px dashed var(--muted); border-radius: 2px; color: var(--muted);
+  }
+  .pin {
+    position: absolute; right: -8px; top: -9px; width: 22px; height: 22px; border-radius: 50%; display: none;
+    place-items: center; background: var(--mark); color: var(--mark-ink); font: 600 12px var(--mono);
+  }
+  .link .pin { right: -28px; top: -8px; }
+  .screen[data-mode="ux"] .pin { display: grid; }
+  .box, .show, .link, .cta, .screen h3 { transition: background-color .25s, border-color .25s, border-radius .25s, color .25s; }
+  .screen[data-mode="ui"] .box { border: 1.5px solid var(--line); border-radius: 12px; background: var(--bg); color: var(--fg); }
+  .screen[data-mode="ui"] .show { color: var(--accent); }
+  .screen[data-mode="ui"] .link { color: var(--accent); border-bottom-color: transparent; font-weight: 500; }
+  .screen[data-mode="ui"] .cta { background: var(--accent); color: var(--accent-ink); border: 1.5px solid var(--accent); border-radius: 12px; }
+
+  /* sections */
+  section { padding-block: 72px 0; scroll-margin-top: 8px; }
+  .head { display: grid; gap: 10px; margin-bottom: 32px; }
+  .head p { color: var(--muted); }
+
+  .tablewrap { overflow-x: auto; border-top: 1.5px solid var(--fg); }
+  table { border-collapse: collapse; width: 100%; min-width: 640px; font-size: 15px; }
+  th, td { text-align: left; vertical-align: top; padding: 14px 16px 14px 0; border-bottom: 1px solid var(--line); }
+  th { font: 500 12px/1.3 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+  th.ux { color: var(--mark); } th.ui { color: var(--accent); }
+  td:first-child { font-weight: 600; width: 22%; }
+  .note { margin-top: 18px; color: var(--muted); }
+
+  .steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 20px; }
+  .steps li { border-top: 3px solid var(--accent); padding-top: 14px; display: grid; gap: 8px; align-content: start; min-width: 0; }
+  .steps p { font-size: 14.5px; color: var(--muted); }
+  .steps .out { font: 400 12.5px/1.5 var(--mono); color: var(--fg); }
+  .steps .out b { font-weight: 500; color: var(--accent); }
+
+  .heur { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 40px; border-top: 1.5px solid var(--fg); }
+  details { border-bottom: 1px solid var(--line); padding-block: 4px; }
+  summary { cursor: pointer; padding-block: 12px; font-weight: 600; list-style: none; display: grid; grid-template-columns: 32px minmax(0, 1fr) 16px; gap: 8px; align-items: baseline; }
+  summary::-webkit-details-marker { display: none; }
+  summary .n { font: 500 13px var(--mono); color: var(--accent); }
+  summary::after { content: "+"; font: 500 18px var(--mono); color: var(--muted); }
+  details[open] summary::after { content: "–"; }
+  details p { padding: 0 0 14px 40px; font-size: 14.5px; color: var(--muted); }
+  details p em { color: var(--fg); font-style: normal; font-weight: 500; }
+
+  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 28px; }
+  .rules { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 28px; margin-bottom: 28px; }
+  .rules div { display: grid; gap: 6px; align-content: start; }
+  .rules .big { font: 600 1.7rem/1.1 var(--mono); color: var(--accent); letter-spacing: -0.02em; }
+  .rules p { font-size: 14.5px; color: var(--muted); }
+
+  .tool { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-items: start; }
+  .pick { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .pick label { display: grid; gap: 6px; font-size: 13px; color: var(--muted); font-weight: 500; }
+  .pick input[type="color"] { width: 100%; height: 44px; padding: 3px; border: 1.5px solid var(--line); border-radius: 8px; background: var(--bg); cursor: pointer; }
+  .pick code { font: 400 13px var(--mono); color: var(--fg); }
+  .presets { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+  .btn {
+    font: 600 14px var(--text); min-height: 44px; padding: 0 18px; border-radius: 10px; cursor: pointer;
+    border: 1.5px solid var(--fg); background: transparent; color: var(--fg);
+  }
+  .btn.solid { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .sample { border-radius: 10px; padding: 24px; border: 1px solid var(--line); display: grid; gap: 8px; }
+  .sample .big { font: 700 24px/1.2 var(--display); }
+  .sample .small { font-size: 16px; }
+  .ratio { display: flex; align-items: baseline; gap: 12px; margin-block: 16px 10px; }
+  .ratio strong { font: 600 2.2rem/1 var(--mono); letter-spacing: -0.03em; }
+  .checks { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; font-size: 14.5px; }
+  .checks li { display: flex; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--line); padding-bottom: 8px; }
+  .checks .ok { color: var(--good); font-weight: 600; } .checks .no { color: var(--bad); font-weight: 600; }
+
+  .quiz { max-width: 720px; }
+  .qmeta { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+  .qtext { font: 650 1.3rem/1.3 var(--display); margin-bottom: 18px; text-wrap: balance; }
+  .opts { display: grid; gap: 10px; }
+  .opt {
+    text-align: left; font: 500 15px/1.4 var(--text); padding: 13px 16px; min-height: 48px; border-radius: 10px;
+    border: 1.5px solid var(--line); background: var(--bg); color: var(--fg); cursor: pointer;
+  }
+  .opt:hover:not(:disabled) { border-color: var(--accent); }
+  .opt:disabled { cursor: default; }
+  .opt.right { border-color: var(--good); }
+  .opt.wrong { border-color: var(--bad); }
+  .opt.dim { opacity: .65; }
+  .fb { margin-top: 16px; font-size: 14.5px; }
+  .fb b.ok { color: var(--good); } .fb b.no { color: var(--bad); }
+  .qnext { margin-top: 16px; }
+
+  footer { margin-top: 80px; padding-top: 24px; border-top: 1.5px solid var(--fg); display: grid; gap: 6px; }
+  footer p { color: var(--muted); font-size: 14.5px; }
+
+  @media (max-width: 860px) {
+    .hero-grid { grid-template-columns: minmax(0, 1fr); gap: 40px; justify-items: start; }
+    .heur { grid-template-columns: minmax(0, 1fr); }
+    .tool { grid-template-columns: minmax(0, 1fr); }
+    .panel { padding: 20px; }
+    section { padding-top: 56px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .box, .show, .link, .cta, .screen h3 { transition: none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="bar">
+    <div class="brand">UX<span>/</span>UI dizayn</div>
+    <nav aria-label="Boʻlimlar">
+      <a href="#farqi">Farqi</a>
+      <a href="#jarayon">Jarayon</a>
+      <a href="#evristika">Evristikalar</a>
+      <a href="#kontrast">Rang kontrasti</a>
+      <a href="#test">Test</a>
+    </nav>
+  </header>
+
+  <div class="hero">
+    <div class="hero-grid">
+      <div>
+        <div class="label">I-bob · 1-mavzu · 2 soat nazariya</div>
+        <h1>UX va UI dizayn tushunchalari</h1>
+        <p class="lead"><b>UX mahsulot qanday ishlashini</b> belgilaydi, <b>UI esa qanday koʻrinishini.</b> Yonidagi kirish ekranida ikkala qatlamni almashtirib koʻring: bir xil ekran, ikki xil ish.</p>
+
+        <div class="toggle" role="group" aria-label="Qatlamni tanlang">
+          <button type="button" data-mode="ux" aria-pressed="true">UX qatlami</button>
+          <button type="button" data-mode="ui" aria-pressed="false">UI qatlami</button>
+        </div>
+
+        <div class="legend" aria-live="polite">
+          <div id="leg-ux">
+            <div class="label">UX savollari</div>
+            <ol>
+              <li>Maqsad: foydalanuvchi tizimga kamida qadamda kirishi kerak.</li>
+              <li>Xatoning oldini olish: “Koʻrsatish” tugmasi parolni xato yozishni kamaytiradi.</li>
+              <li>Chiqish yoʻli: parolni tiklash havolasi shu ekranning oʻzida turadi.</li>
+              <li>Aniq harakat: bitta asosiy tugma, nomi ish nomi bilan ataladi.</li>
+            </ol>
+          </div>
+          <div id="leg-ui" hidden>
+            <div class="label">UI qarorlari</div>
+            <dl>
+              <div><dt>Tugma</dt><dd>Balandligi 48 px, burchak radiusi 12 px, asosiy rangda.</dd></div>
+              <div><dt>Matn</dt><dd>Inter, 16/24 px. Sarlavha alohida shriftda, qalinroq.</dd></div>
+              <div><dt>Boʻshliq</dt><dd>8 px setka: elementlar orasi 8, 16 va 24 px.</dd></div>
+              <div><dt>Rang</dt><dd>Bitta asosiy rang faqat bosiladigan joylarda ishlatiladi.</dd></div>
+            </dl>
+          </div>
+        </div>
+      </div>
+
+      <div class="phone" role="img" aria-label="Kirish ekrani namunasi: email, parol, parolni tiklash havolasi va Kirish tugmasi">
+        <div class="screen" id="screen" data-mode="ux">
+          <h3>Kirish</h3>
+          <div class="sub">Hisobingizga kiring</div>
+          <div class="f"><span class="t">Email</span><div class="box">ali@mail.uz</div><span class="pin">1</span></div>
+          <div class="f"><span class="t">Parol</span><div class="box"><span>••••••••</span><span class="show">Koʻrsatish</span></div><span class="pin">2</span></div>
+          <div class="f"><span class="link">Parolni unutdingizmi?<span class="pin">3</span></span></div>
+          <div class="cta">Kirish<span class="pin">4</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section id="farqi">
+    <div class="head">
+      <div class="label">1 · Tushunchalar</div>
+      <h2>UX va UI: bir mahsulotning ikki tomoni</h2>
+      <p>UX (User Experience) foydalanuvchi mahsulot bilan ishlagandagi butun tajribasi. UI (User Interface) esa u koʻradigan va bosadigan narsalar: tugma, matn, rang, joylashuv.</p>
+    </div>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th></th><th class="ux">UX</th><th class="ui">UI</th></tr></thead>
+        <tbody>
+          <tr><td>Asosiy savol</td><td>Foydalanuvchi maqsadiga oson erishadimi?</td><td>Interfeys tushunarli va izchil koʻrinadimi?</td></tr>
+          <tr><td>Nimani loyihalaydi</td><td>Yoʻl, tuzilma, qadamlar ketma-ketligi</td><td>Rang, shrift, tugma, kompozitsiya</td></tr>
+          <tr><td>Ish natijasi</td><td>Foydalanuvchi ssenariylari, wireframe</td><td>Dizayn maketi, UI kit, prototip</td></tr>
+          <tr><td>Vositalar</td><td>Axure RP, Balsamiq</td><td>Figma, Sketch</td></tr>
+          <tr><td>Qanday oʻlchanadi</td><td>Vazifani bajarish vaqti, xatolar soni</td><td>Oʻqilish qulayligi, kontrast, vizual izchillik</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">Ikkalasini ajratib boʻlmaydi: chiroyli, lekin chalkash ekran ham, tushunarli, lekin xunuk ekran ham yaxshi mahsulot emas.</p>
+  </section>
+
+  <section id="jarayon">
+    <div class="head">
+      <div class="label">2 · UX jarayoni</div>
+      <h2>Besh bosqich, har birining oʻz natijasi bor</h2>
+      <p>Test natijasi koʻpincha sizni 2- yoki 3-bosqichga qaytaradi: jarayon toʻgʻri chiziq emas, aylana boʻylab yuradi.</p>
+    </div>
+    <ol class="steps">
+      <li><span class="label">1-bosqich</span><h3>Tadqiqot</h3><p>Foydalanuvchilar bilan suhbat, kuzatuv, soʻrovnoma.</p><div class="out"><b>Natija:</b> persona, ehtiyojlar roʻyxati</div></li>
+      <li><span class="label">2-bosqich</span><h3>Muammoni aniqlash</h3><p>Topilmalardan bitta aniq muammo bayoni yoziladi.</p><div class="out"><b>Natija:</b> muammo bayoni, ssenariy</div></li>
+      <li><span class="label">3-bosqich</span><h3>Gʻoyalar</h3><p>Yechimlar eskizi va ekranlar tuzilmasi chiziladi.</p><div class="out"><b>Natija:</b> wireframe</div></li>
+      <li><span class="label">4-bosqich</span><h3>Prototip</h3><p>Bosib koʻrsa boʻladigan model yigʻiladi.</p><div class="out"><b>Natija:</b> Figma prototipi</div></li>
+      <li><span class="label">5-bosqich</span><h3>Test</h3><p>Kichik guruh bilan sinash, odatda 5 nafar foydalanuvchi.</p><div class="out"><b>Natija:</b> topilgan muammolar roʻyxati</div></li>
+    </ol>
+  </section>
+
+  <section id="evristika">
+    <div class="head">
+      <div class="label">3 · Tekshiruv qoidalari</div>
+      <h2>Nielsenning 10 evristikasi</h2>
+      <p>Interfeysni foydalanuvchilarsiz ham tekshirish uchun Yakob Nielsen tuzgan umumiy qoidalar. Birini bosing.</p>
+    </div>
+    <div class="heur">
+      <div>
+        <details><summary><span class="n">01</span>Tizim holatining koʻrinishi<span></span></summary><p>Foydalanuvchi nima boʻlayotganini har doim bilib tursin. <em>Misol:</em> fayl yuklanayotganda foiz yoki indikator koʻrinadi.</p></details>
+        <details><summary><span class="n">02</span>Tizim va real dunyo mosligi<span></span></summary><p>Ichki atamalar emas, foydalanuvchi tilida gapiring. <em>Misol:</em> xarid sahifasidagi “Savat” belgisi.</p></details>
+        <details><summary><span class="n">03</span>Foydalanuvchi erkinligi va nazorati<span></span></summary><p>Bekor qilish va ortga qaytish oson boʻlsin. <em>Misol:</em> yuborilgan xabarni qaytarib olish tugmasi.</p></details>
+        <details><summary><span class="n">04</span>Izchillik va standartlar<span></span></summary><p>Bir xil narsa hamma joyda bir xil koʻrinsin va bir xil ishlasin. <em>Misol:</em> barcha sahifada asosiy tugma bir rangda.</p></details>
+        <details><summary><span class="n">05</span>Xatolarning oldini olish<span></span></summary><p>Xato qilishdan oldin ogohlantiring. <em>Misol:</em> “Oʻchirishni tasdiqlaysizmi?” oynasi.</p></details>
+      </div>
+      <div>
+        <details><summary><span class="n">06</span>Eslab qolish emas, tanish<span></span></summary><p>Variantlar koʻz oldida tursin, xotiraga yuk tushmasin. <em>Misol:</em> qidiruvdagi oxirgi soʻrovlar.</p></details>
+        <details><summary><span class="n">07</span>Moslashuvchanlik va samaradorlik<span></span></summary><p>Tajribali foydalanuvchiga tezkor yoʻllar bering. <em>Misol:</em> Ctrl + C va Ctrl + V.</p></details>
+        <details><summary><span class="n">08</span>Estetik va minimalist dizayn<span></span></summary><p>Keraksiz maʼlumot qoʻshmang: har bir ortiqcha element kerakli elementdan diqqatni oladi.</p></details>
+        <details><summary><span class="n">09</span>Xatoni tanish va tuzatishga yordam<span></span></summary><p>Xato xabari oddiy tilda yozilsin va yechimni koʻrsatsin. <em>Misol:</em> “Parol kamida 8 belgidan iborat boʻlsin”.</p></details>
+        <details><summary><span class="n">10</span>Yordam va hujjatlar<span></span></summary><p>Kerak boʻlganda yordamni tez topish mumkin boʻlsin. <em>Misol:</em> qidiruvli “Yordam” boʻlimi.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section id="kontrast">
+    <div class="head">
+      <div class="label">4 · UI asoslari</div>
+      <h2>Rang, shrift va kompozitsiya</h2>
+      <p>UI qarorlari raqamlar bilan tekshiriladi. Quyida har biri uchun bitta amaliy chegara va rang kontrastini oʻzingiz sinab koʻradigan vosita.</p>
+    </div>
+    <div class="panel">
+      <div class="rules">
+        <div><span class="big">4.5 : 1</span><h3>Rang</h3><p>Oddiy matn va fon orasidagi eng kichik kontrast (WCAG AA).</p></div>
+        <div><span class="big">16 px</span><h3>Shrift</h3><p>Asosiy matn bundan kichik boʻlmasin. Odatda ikki shrift oilasi yetadi.</p></div>
+        <div><span class="big">8 px</span><h3>Kompozitsiya</h3><p>Oraliqlar 8 ga karrali boʻlsin. Bosiladigan joy kamida 44 × 44 px.</p></div>
+      </div>
+      <div class="tool">
+        <div>
+          <div class="label">Kontrastni tekshirish</div>
+          <div class="pick" style="margin-top:14px">
+            <label for="fg">Matn rangi<input type="color" id="fg" value="#7A8791"><code id="fgv">#7A8791</code></label>
+            <label for="bg">Fon rangi<input type="color" id="bg" value="#FFFFFF"><code id="bgv">#FFFFFF</code></label>
+          </div>
+          <div class="presets">
+            <button class="btn" type="button" id="p-weak">Zaif misol</button>
+            <button class="btn" type="button" id="p-good">Yaxshi misol</button>
+          </div>
+        </div>
+        <div>
+          <div class="sample" id="sample"><div class="big">Buyurtmani tasdiqlash</div><div class="small">Toʻlov 24 soat ichida amalga oshiriladi.</div></div>
+          <div class="ratio"><strong id="ratio">3.68</strong><span class="label">kontrast nisbati</span></div>
+          <ul class="checks" aria-live="polite">
+            <li><span>AA, oddiy matn (4.5 : 1)</span><span id="c-aa"></span></li>
+            <li><span>AA, katta matn (3 : 1)</span><span id="c-aal"></span></li>
+            <li><span>AAA, oddiy matn (7 : 1)</span><span id="c-aaa"></span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="test">
+    <div class="head">
+      <div class="label">5 · Oʻzingizni sinang</div>
+      <h2>Besh savollik test</h2>
+    </div>
+    <div class="panel quiz" id="quiz"></div>
+  </section>
+
+  <footer>
+    <div class="label">Keyingi mavzu</div>
+    <p>2. Foydalanuvchi tadqiqotlari va ssenariy yaratish usullari</p>
+  </footer>
+</div>
+
+<script>
+(function () {
+  /* UX / UI toggle */
+  var screen = document.getElementById("screen");
+  var legUx = document.getElementById("leg-ux");
+  var legUi = document.getElementById("leg-ui");
+  var btns = document.querySelectorAll(".toggle button");
+  btns.forEach(function (b) {
+    b.addEventListener("click", function () {
+      var m = b.getAttribute("data-mode");
+      screen.setAttribute("data-mode", m);
+      legUx.hidden = m !== "ux";
+      legUi.hidden = m !== "ui";
+      btns.forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); });
+    });
+  });
+
+  /* Contrast checker */
+  var fg = document.getElementById("fg"), bg = document.getElementById("bg");
+  function lum(hex) {
+    var c = [1, 3, 5].map(function (i) {
+      var v = parseInt(hex.substr(i, 2), 16) / 255;
+      return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+    });
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  }
+  function mark(el, pass) {
+    el.textContent = pass ? "Oʻtdi" : "Oʻtmadi";
+    el.className = pass ? "ok" : "no";
+  }
+  function update() {
+    var a = lum(fg.value), b = lum(bg.value);
+    var r = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+    document.getElementById("ratio").textContent = r.toFixed(2);
+    document.getElementById("fgv").textContent = fg.value.toUpperCase();
+    document.getElementById("bgv").textContent = bg.value.toUpperCase();
+    var s = document.getElementById("sample");
+    s.style.color = fg.value; s.style.background = bg.value;
+    mark(document.getElementById("c-aa"), r >= 4.5);
+    mark(document.getElementById("c-aal"), r >= 3);
+    mark(document.getElementById("c-aaa"), r >= 7);
+  }
+  fg.addEventListener("input", update);
+  bg.addEventListener("input", update);
+  document.getElementById("p-weak").addEventListener("click", function () { fg.value = "#7a8791"; bg.value = "#ffffff"; update(); });
+  document.getElementById("p-good").addEventListener("click", function () { fg.value = "#13202b"; bg.value = "#ffffff"; update(); });
+  update();
+
+  /* Quiz */
+  var Q = [
+    { q: "Qaysi biri UX muammosi?", o: ["Roʻyxatdan oʻtish 7 qadam talab qiladi", "Tugma burchaklari yetarlicha yumaloq emas", "Logotip rangi eskirgan"], a: 0,
+      e: "Qadamlar soni foydalanuvchi maqsadiga yetish yoʻlini uzaytiradi, bu tajriba muammosi. Qolgan ikkitasi koʻrinish masalasi." },
+    { q: "WCAG AA boʻyicha oddiy matn uchun eng kichik kontrast nisbati qancha?", o: ["3 : 1", "4.5 : 1", "7 : 1"], a: 1,
+      e: "AA oddiy matn uchun 4.5 : 1 talab qiladi. 3 : 1 faqat katta matnga, 7 : 1 esa AAA darajasiga tegishli." },
+    { q: "Wireframe UX jarayonining qaysi bosqichida chiziladi?", o: ["Tadqiqot", "Test", "Gʻoyalar"], a: 2,
+      e: "Gʻoyalar bosqichida ekranlar tuzilmasi eskiz va wireframe koʻrinishida chiziladi, rang va shrift keyin qoʻshiladi." },
+    { q: "“Oʻchirishni tasdiqlaysizmi?” oynasi qaysi evristikaga mos?", o: ["Xatolarning oldini olish", "Estetik va minimalist dizayn", "Yordam va hujjatlar"], a: 0,
+      e: "Tasdiq soʻrash tasodifiy xatoni sodir boʻlishidan oldin toʻxtatadi." },
+    { q: "UI kit nima uchun kerak?", o: ["Foydalanuvchi suhbatlarini saqlash uchun", "Serverni tezlashtirish uchun", "Izchil komponentlar toʻplami uchun"], a: 2,
+      e: "UI kit tugma, maydon, rang va shriftlarning tayyor toʻplami: hamma ekran bir xil qoidaga boʻysunadi." }
+  ];
+  var root = document.getElementById("quiz");
+  var i = 0, score = 0;
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text) n.textContent = text;
+    return n;
+  }
+
+  function render() {
+    root.textContent = "";
+    if (i >= Q.length) {
+      root.appendChild(el("div", "label", "Natija"));
+      var t = el("div", "qtext", score + " / " + Q.length + " toʻgʻri javob");
+      t.style.marginTop = "10px";
+      root.appendChild(t);
+      var msg = score === Q.length ? "Mavzu oʻzlashtirilgan." : "Xato qilingan savollar boʻyicha yuqoridagi boʻlimlarni qayta koʻrib chiqing.";
+      root.appendChild(el("p", "", msg));
+      var again = el("button", "btn solid qnext", "Qayta boshlash");
+      again.type = "button";
+      again.addEventListener("click", function () { i = 0; score = 0; render(); });
+      root.appendChild(again);
+      return;
+    }
+    var item = Q[i];
+    var meta = el("div", "qmeta");
+    meta.appendChild(el("span", "label", "Savol " + (i + 1) + " / " + Q.length));
+    meta.appendChild(el("span", "label", "Toʻgʻri: " + score));
+    root.appendChild(meta);
+    root.appendChild(el("div", "qtext", item.q));
+    var opts = el("div", "opts");
+    var fb = el("div", "fb");
+    fb.setAttribute("aria-live", "polite");
+    var btnList = [];
+    item.o.forEach(function (txt, idx) {
+      var b = el("button", "opt", txt);
+      b.type = "button";
+      b.addEventListener("click", function () {
+        var ok = idx === item.a;
+        if (ok) score++;
+        btnList.forEach(function (x, k) {
+          x.disabled = true;
+          if (k === item.a) x.classList.add("right");
+          else if (k === idx) x.classList.add("wrong");
+          else x.classList.add("dim");
+        });
+        fb.textContent = "";
+        var v = el("b", ok ? "ok" : "no", ok ? "Toʻgʻri. " : "Notoʻgʻri. ");
+        fb.appendChild(v);
+        fb.appendChild(document.createTextNode(item.e));
+        var nx = el("button", "btn solid qnext", i === Q.length - 1 ? "Natijani koʻrish" : "Keyingi savol");
+        nx.type = "button";
+        nx.addEventListener("click", function () { i++; render(); });
+        root.appendChild(nx);
+        nx.focus();
+      });
+      btnList.push(b);
+      opts.appendChild(b);
+    });
+    root.appendChild(opts);
+    root.appendChild(fb);
+  }
+  render();
+})();
+</script>
+</body>
+</html>
